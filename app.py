@@ -2,7 +2,7 @@ import streamlit as st
 import google.generativeai as genai
 
 # 1. إعداد النموذج (استخدم مفتاحك هنا)
-genai.configure(api_key="AIzaSyBi8eGqHpLx3a5sNBWXxXCxuJEeWLeATRs")
+genai.configure(api_key="AQ.Ab8RN6K5LyG7r2gY33TJd4FOnPjzzbwR_idQXbc7BBAdQIGQOw")
 model = genai.GenerativeModel('gemini-3.5-flash')
 
 st.title("⚽ محلل كأس العالم 2026 الذكي")
