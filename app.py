@@ -1,29 +1,45 @@
 import streamlit as st
 import google.generativeai as genai
 
-# إعداد مفتاح الـ API
+# 1. إعداد النموذج (استخدم مفتاحك هنا)
 genai.configure(api_key="AIzaSyBi8eGqHpLx3a5sNBWXxXCxuJEeWLeATRs")
+model = genai.GenerativeModel('gemini-3.5-flash')
 
-# إعداد النموذج مع تفعيل ميزة البحث (Grounding)
-model = genai.GenerativeModel('gemini-1.5-flash')
+st.title("⚽ محلل كأس العالم 2026 الذكي")
 
-st.title("⚽ محلل كأس العالم الذكي (سحب مباشر)")
+# 2. القائمة المنسدلة للتحكم
+option = st.selectbox(
+    'اختر المصدر الذي تريد تحليله:',
+    ('كأس العالم 2026 - الرسمي', 'إحصائيات FBref', 'تقييمات WhoScored'))
 
-# إدخال رابط أو اسم البطولة
-url = st.text_input("ضع رابط الصفحة أو اسم البطولة:", "https://fbref.com/en/comps/1/World-Cup-Stats")
+# قاموس الروابط
+urls = {
+    'كأس العالم 2026 - الرسمي': "https://www.fifa.com/fifaplus/en/tournaments/mens/worldcup/2026",
+    'إحصائيات FBref': "https://fbref.com/en/comps/1/World-Cup-Stats",
+    'تقييمات WhoScored': "https://www.whoscored.com/"
+}
 
-if st.button("اسحب وحلل البيانات"):
-    with st.spinner('جاري الاتصال بالموقع وتحليل البيانات...'):
-        # الطلب الذي يوجه النموذج للبحث في الرابط وتحليل البيانات
-        prompt = f"قم بزيارة الرابط التالي: {url}. استخرج الجداول الإحصائية المتاحة، قم بتحليلها، وقدم لي جدولاً بالنتائج، ثم قدم رؤية تحليلية للأداء."
-        
+# 3. زر التنفيذ
+if st.button("تحليل البيانات"):
+    selected_url = urls[option]
+    st.write(f"جاري سحب وتحليل البيانات من: {option}...")
+    
+    with st.spinner('يرجى الانتظار، الذكاء الاصطناعي يقوم بالتحليل...'):
+        prompt = f"قم بزيارة الرابط التالي: {selected_url}. استخرج أهم البيانات والإحصائيات الحالية لهذه البطولة، قدمها في جدول، ثم اكتب تحليلاً فنياً للأداء العام."
         response = model.generate_content(prompt)
         
-        st.write("### نتيجة التحليل والبيانات:")
+        st.write("### نتيجة التحليل:")
         st.write(response.text)
 
-# زر صناعة المحتوى
-if st.button("اصنع محتوى إنستغرام بناءً على التحليل"):
-    ig_prompt = "بناءً على التحليل السابق، اصنع منشور إنستغرام جذاب."
+# 4. زر صناعة المحتوى
+if st.button("إنشاء منشور إنستغرام"):
+    selected_url = urls[option]
+    st.write("جاري صياغة المحتوى...")
+    
+    ig_prompt = f"بناءً على محتوى الرابط: {selected_url}، اكتب لي منشور إنستغرام احترافي ومثير يتضمن عنواناً، ملخصاً تحليلياً، و 5 هاشتاقات قوية."
     ig_response = model.generate_content(ig_prompt)
-    st.text_area("منشور الإنستغرام:", ig_response.text)
+    
+    st.text_area("انسخ محتوى الإنستغرام:", ig_response.text, height=200)
+
+# تعليمات للمستخدم
+st.sidebar.info("ملاحظة: تأكد من وضع مفتاح API صحيح في الكود للعمل.")
